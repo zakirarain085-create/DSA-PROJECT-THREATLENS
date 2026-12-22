@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ThreatLens | Cyber Activity Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <span class="logo-icon">TL</span>
+            <div>
+                <h1>ThreatLens</h1>
+                <p>Cyber Threat Pattern Analyzer</p>
+            </div>
+        </div>
+
+        <div class="system-status">
+            <span class="status-dot"></span>
+            System Active
+        </div>
+    </header>
+
+
+    <main class="container">
+
+        <!-- Welcome Section -->
+        <section class="welcome">
+            <div>
+                <h2>Security Dashboard</h2>
+                <p>Monitor and analyze sample network activity records.</p>
+            </div>
+            <span class="date-label">NETWORK ANALYSIS</span>
+        </section>
+
+
+        <!-- Dashboard Cards -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Total Devices</p>
+                <h2>{{ total }}</h2>
+                <span>Registered devices</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Normal Activity</p>
+                <h2 class="normal">{{ normal }}</h2>
+                <span>Within defined limits</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Unusual Activity</p>
+                <h2 class="warning">{{ unusual }}</h2>
+                <span>Requires attention</span>
+            </div>
+
+        </section>
+
+
+        <!-- Message -->
+        {% if message %}
+        <div class="message">
+            {{ message }}
+        </div>
+        {% endif %}
+
+
+        <!-- Network Records -->
+        <section class="panel">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Network Records</h2>
+                    <p>All registered device activity</p>
+                </div>
+
+                <form method="POST">
+                    <button type="submit" name="action" value="sort">
+                        Sort by Activity
+                    </button>
+                </form>
+            </div>
+
+
+            <div class="table-wrapper">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Device ID</th>
+                            <th>Activity Count</th>
+                            <th>Data (MB)</th>
+                            <th>Failed Attempts</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>{{ record[0] }}</td>
+                            <td>{{ record[1] }}</td>
+                            <td>{{ record[2] }}</td>
+                            <td>{{ record[3] }}</td>
+
+                            <td>
+                                {% if record[4] == "Unusual" %}
+                                    <span class="badge unusual">Unusual</span>
+                                {% else %}
+                                    <span class="badge normal-badge">Normal</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+
+        <!-- Tools Section -->
+        <section class="tools-grid">
+
+
+            <!-- Search Device -->
+            <div class="panel tool-card">
+
+                <h2>Search Device</h2>
+                <p>Find a device using Linear Search.</p>
+
+                <form method="POST">
+
+                    <input type="hidden" name="action" value="search">
+
+                    <label>Device ID</label>
+
+                    <input type="text"
+                           name="search_id"
+                           placeholder="Example: D101"
+                           required>
+
+                    <button type="submit">Search Device</button>
+
+                </form>
+
+                {% if search_result %}
+                <div class="result">
+                    <h3>Device Found</h3>
+                    <p>ID: {{ search_result[0] }}</p>
+                    <p>Activity: {{ search_result[1] }}</p>
+                    <p>Data: {{ search_result[2] }} MB</p>
+                    <p>Failed Attempts: {{ search_result[3] }}</p>
+                </div>
+                {% endif %}
+
+            </div>
+
+
+            <!-- Add Device -->
+            <div class="panel tool-card">
+
+                <h2>Add New Device</h2>
+                <p>Insert a new network record.</p>
+
+                <form method="POST">
+
+                    <input type="hidden" name="action" value="add">
+
+                    <label>Device ID</label>
+                    <input type="text"
+                           name="device_id"
+                           placeholder="Example: D106"
+                           required>
+
+                    <label>Activity Count</label>
+                    <input type="number"
+                           name="activity"
+                           min="0"
+                           required>
+
+                    <label>Data Transferred (MB)</label>
+                    <input type="number"
+                           name="data"
+                           min="0"
+                           required>
+
+                    <label>Failed Attempts</label>
+                    <input type="number"
+                           name="failed"
+                           min="0"
+                           required>
+
+                    <button type="submit">Add Device</button>
+
+                </form>
+
+            </div>
+
+
+            <!-- Update Device -->
+            <div class="panel tool-card">
+
+                <h2>Update Device</h2>
+                <p>Modify an existing device record.</p>
+
+                <form method="POST">
+
+                    <input type="hidden" name="action" value="update">
+
+                    <label>Device ID</label>
+                    <input type="text"
+                           name="device_id"
+                           placeholder="Example: D101"
+                           required>
+
+                    <label>New Activity Count</label>
+                    <input type="number"
+                           name="activity"
+                           min="0"
+                           required>
+
+                    <label>New Data (MB)</label>
+                    <input type="number"
+                           name="data"
+                           min="0"
+                           required>
+
+                    <label>New Failed Attempts</label>
+                    <input type="number"
+                           name="failed"
+                           min="0"
+                           required>
+
+                    <button type="submit">Update Record</button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer>
+            <p>ThreatLens | Data Structures Project</p>
+            <p>Educational Network Activity Simulator</p>
+        </footer>
+
+    </main>
+
+</body>
+</html>
